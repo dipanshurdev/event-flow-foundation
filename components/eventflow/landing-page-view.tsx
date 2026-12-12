@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react'
 import { ArrowUpRight, CalendarDays, MapPin } from 'lucide-react'
 import { DEFAULT_PAGE_THEME, landingSectionInputSchema, pageThemeSchema, type PageTheme } from '@/lib/landing-page-schema'
+import { RegistrationFormView } from '@/components/eventflow/registration-form-view'
+import type { RegistrationFormField } from '@/lib/registration-field-schema'
 
 export type LandingPageSection = { id: string; title: string | null; content: unknown; sortOrder: number }
 export type LandingEvent = {
@@ -47,7 +49,7 @@ export function LandingSections({ sections }: { sections: LandingPageSection[] }
   })}</div>
 }
 
-export function LandingPageView({ event, sections, theme: proposedTheme }: { event: LandingEvent; sections: LandingPageSection[]; theme: unknown }) {
+export function LandingPageView({ event, sections, theme: proposedTheme, registrationFields = [] }: { event: LandingEvent; sections: LandingPageSection[]; theme: unknown; registrationFields?: RegistrationFormField[] }) {
   const parsedTheme = pageThemeSchema.safeParse(proposedTheme)
   const theme = parsedTheme.success ? parsedTheme.data : DEFAULT_PAGE_THEME
   const style = {
@@ -61,5 +63,5 @@ export function LandingPageView({ event, sections, theme: proposedTheme }: { eve
   return <main style={style} className="min-h-screen px-4 py-5 sm:px-8 sm:py-10"><div className="mx-auto max-w-5xl"><header className="overflow-hidden rounded-3xl border border-black/10 bg-white/50 shadow-sm">
     {event.banner && <img src={event.banner} alt="" className="max-h-[28rem] w-full object-cover"/>}
     <div className="p-6 sm:p-10">{event.logo && <img src={event.logo} alt={`${event.title} logo`} className="mb-6 max-h-16 max-w-48 object-contain object-left"/>}<p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--event-accent)]">{event.category}</p><h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-6xl">{event.title}</h1>{event.description && <p className="mt-5 max-w-3xl whitespace-pre-wrap text-base leading-8 opacity-80 sm:text-lg">{event.description}</p>}<div className="mt-6 flex flex-col gap-3 text-sm opacity-80 sm:flex-row sm:flex-wrap sm:gap-6"><span className="inline-flex items-center gap-2"><CalendarDays size={17}/>{formatDate(event.startsAt, event.timezone)}{event.endsAt ? ` – ${formatDate(event.endsAt, event.timezone)}` : ''}</span><span className="inline-flex items-center gap-2"><MapPin size={17}/>{event.venue || (event.eventMode === 'ONLINE' ? 'Online event' : 'Venue details coming soon')}</span></div><a href="#registration" className="mt-8 inline-flex min-h-12 items-center justify-center rounded-lg bg-[var(--event-accent)] px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--event-accent)]">Register for this event <ArrowUpRight className="ml-2" size={17}/></a></div>
-  </header><div className="mt-6"><LandingSections sections={sections}/></div><section id="registration" className="mt-6 rounded-2xl border border-black/10 bg-white/70 p-6 text-center sm:p-8"><h2 className="text-xl font-semibold">Registration</h2><p className="mt-2 text-sm opacity-75">Online registration will be available soon.</p></section><footer className="py-8 text-center text-xs opacity-60">Event details provided by the event organizer.</footer></div></main>
+  </header><div className="mt-6"><LandingSections sections={sections}/></div><RegistrationFormView fields={registrationFields}/><footer className="py-8 text-center text-xs opacity-60">Event details provided by the event organizer.</footer></div></main>
 }

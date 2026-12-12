@@ -1,11 +1,11 @@
 # EventFlow
 
-EventFlow is an event management platform for organizations that need to create events and publish a public event page. The current application includes organization accounts, a private event dashboard, event creation and editing, and a configurable landing page builder.
+EventFlow is an event management platform for organizations that need to create events and publish a public event page. The current application includes organization accounts, a private event dashboard, event creation and editing, landing page customization, and configurable registration field previews.
 
 ## Intended users
 
 - Event organizers and organizations managing their own event information.
-- Visitors viewing published event pages. Visitor registration is not implemented yet.
+- Visitors viewing published event pages and previewing configured fields. Registration submissions are not implemented yet.
 
 ## Technology
 
@@ -13,7 +13,7 @@ EventFlow is an event management platform for organizations that need to create 
 - **TypeScript** adds static checking across UI, routes, and database calls.
 - **PostgreSQL**, hosted on **Neon** for the configured deployment, stores application data.
 - **Prisma 7** defines the relational schema, generates the typed client, and tracks migrations.
-- **Zod** validates authentication, event, and landing page inputs at runtime.
+- **Zod** validates authentication, event, landing page, and registration field inputs at runtime.
 - **bcryptjs** hashes organization passwords; Node's crypto module creates opaque sessions and token hashes.
 - **Tailwind CSS 4**, **Base UI**, **Lucide React**, and small local UI components provide styling, controls, and icons.
 - **@neon/config** provides the `neon.ts` configuration helper. The app's Prisma connection uses `DATABASE_URL` through the PostgreSQL adapter.
@@ -21,33 +21,39 @@ EventFlow is an event management platform for organizations that need to create 
 
 ## Feature status
 
-### Implemented and tested
+### Implemented
 
 - Organization signup and login with bcrypt password hashes, database-backed sessions, logout, and protected dashboard routes.
 - Event CRUD scoped to the signed-in organization. Event slugs are generated with collision retries; new events default to draft.
 - Landing page sections (About, Schedule, Speakers, Sponsors, Venue, FAQs, Contact), stable section ordering, theme persistence, and live editor preview.
+- Dynamic registration field builder with short/long text, email, phone, number, dropdown, radio, checkbox, and date fields; fields are persisted and rendered on published event pages.
+- Organizer management of free ticket categories, including event capacity checks, sales windows, quantity/sold/remaining counts, and ordering.
 - Public `/events/[slug]` rendering for published events only. Draft or unavailable events return 404. Public queries select only page fields, not organization/session data.
 - Landing page API ownership checks, input validation, and integration checks recorded during implementation. The Neon integration checks used a temporary branch, not the production branch.
-- Prisma schema validation, Prisma client generation, and TypeScript compilation were run during feature implementation.
+- Registration field HTTP integration checks against a temporary local PostgreSQL database covered field types and CRUD, saved order, organization isolation, public privacy, draft 404, and safe deletion when answers exist.
+- Ticket category HTTP and database integration checks against a disposable local PostgreSQL database covered free-price enforcement, input and date validation, organization isolation, capacity reductions, referenced-category protection, empty events, cross-event foreign keys, and concurrent allocation.
+- Prisma schema validation, Prisma client generation, TypeScript compilation, and production build passed for the current source.
 
-### Implemented but not fully verified
+### Partially implemented
 
-- Responsive layouts have responsive classes and markup checks, but a live narrow-screen browser inspection could not be completed because the browser automation timed out.
-- Production build has not been verified for this submission-preparation pass yet.
-- The current project has no checked-in automated test suite or test credentials. Authentication and event CRUD flows therefore need a fresh end-to-end verification before submission.
+- Public event pages render configured registration fields as an interactive preview. There is no submission endpoint, answer storage, or confirmation flow.
+- Free ticket categories and capacity controls are organizer-side configuration only. Visitor ticket selection, reservations, and inventory decrement are not implemented.
+- Responsive layouts use responsive classes, but a live narrow-screen browser inspection has not been completed.
+- The current project has no checked-in automated test suite or test credentials. Authentication and event CRUD flows need fresh end-to-end verification.
 
 ### Not implemented / skipped
 
-- Visitor registration, registration forms and answers, confirmation pages, participant management, and CSV export.
-- Ticket category management, ticket sales, payment processing, and inventory decrement at registration.
-- Registration API and public registration workflow.
+- Public visitor registration submission and answer saving, participant management, confirmation pages and emails, and CSV export.
+- Visitor ticket purchasing, payment processing, and inventory decrement at registration.
 - A public JSON event API (the public event detail is a server-rendered page).
 
 ### Known limitations and assumptions
 
 - Landing page section and theme documents are versioned JSON stored in `EventSection.content`; see [docs/landing-page-content.md](docs/landing-page-content.md).
+- Registration field placeholders and choice labels are stored in the existing `RegistrationField.options` JSON column; see [docs/registration-form-fields.md](docs/registration-form-fields.md).
+- Free ticket allocation and future atomic registration guidance are documented in [docs/ticket-capacity.md](docs/ticket-capacity.md).
 - Theme settings are stored in a reserved `EventSection` row to avoid changing the existing schema.
-- The Register button is informational and does not create a registration.
+- Public registration fields are interactive but preview-only; they do not create a registration or save answers.
 - No test account is documented because no account credentials have been created and verified for this repository.
 - The example database URL is a local placeholder. Use a disposable development database when applying migrations locally.
 
@@ -125,7 +131,7 @@ Next.js provides `NODE_ENV` automatically; the app uses it to select production 
 
 ## Database
 
-The schema includes organizations, organization sessions, events, event sections, configurable registration fields, ticket categories, registrations, and registration answers. The last four registration-related models are database foundations only; their product workflows are not implemented. See [docs/database-schema.md](docs/database-schema.md) for model details, constraints, and a Mermaid ER diagram.
+The schema includes organizations, organization sessions, events, event sections, configurable registration fields, ticket categories, registrations, and registration answers. Registration field configuration now uses the existing model; public submissions, ticket purchases, participant management, and confirmation emails are not implemented. See [docs/database-schema.md](docs/database-schema.md) for model details, constraints, and a Mermaid ER diagram.
 
 ## Authentication and authorization
 

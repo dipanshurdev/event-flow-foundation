@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { DEFAULT_PAGE_THEME, PAGE_THEME_TITLE, pageThemeSchema } from '@/lib/landing-page-schema'
 import { prisma } from '@/lib/prisma'
 import { LandingPageView } from '@/components/eventflow/landing-page-view'
+import { publicFieldFromDatabase, type RegistrationFormField } from '@/lib/registration-field-schema'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,6 +28,10 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
         orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
         select: { id: true, title: true, content: true, sortOrder: true },
       },
+      registrationFields: {
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+        select: { label: true, description: true, type: true, required: true, options: true },
+      },
     },
   })
   if (!event) notFound()
@@ -38,5 +43,6 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
   const parsedTheme = pageThemeSchema.safeParse(content)
   const sections = event.sections.filter(section => section.title !== PAGE_THEME_TITLE)
 
-  return <LandingPageView event={event} sections={sections} theme={parsedTheme.success ? parsedTheme.data : DEFAULT_PAGE_THEME}/>
+  const registrationFields = event.registrationFields.map(publicFieldFromDatabase).filter((field): field is RegistrationFormField => field !== null)
+  return <LandingPageView event={event} sections={sections} theme={parsedTheme.success ? parsedTheme.data : DEFAULT_PAGE_THEME} registrationFields={registrationFields}/>
 }

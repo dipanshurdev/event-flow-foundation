@@ -1,6 +1,6 @@
 # EventFlow demo script (3–5 minutes)
 
-Use a disposable development database and a test organization created through `/signup`. No verified test credentials currently exist, so do not reuse personal or production credentials. The current app has no registration or ticket workflows; those assignment steps are called out below and should not be represented as working.
+Use a disposable development database and a test organization created through `/signup`. No verified test credentials currently exist, so do not reuse personal or production credentials. Organizer form configuration and free ticket capacity management are implemented. Visitor registration submission, ticket purchase, attendee management, and confirmation emails are not implemented; do not present the project as a complete registration system.
 
 ## 1. Organization signup and login — works
 
@@ -26,17 +26,17 @@ Use a disposable development database and a test organization created through `/
 - **Show:** Save, reload to demonstrate persisted order/content, and inspect the preview.
 - **Say:** “Typed, versioned JSON documents live in EventSection.content, while sortOrder stores a stable order.”
 
-## 5. Configure a dynamic registration form — not implemented
+## 5. Configure a dynamic registration form — works
 
-- **Click:** No working UI/API is available for this step.
-- **Show:** The database has RegistrationField and RegistrationAnswer foundation models only.
-- **Say:** “Dynamic registration form management is a remaining milestone; I’m not presenting it as implemented.”
+- **Click:** From the event list, open **Form builder**. Add a field, choose its type, edit the label/help/placeholder, mark it required, and add choices for a dropdown, radio, or checkbox group. Reorder fields and save.
+- **Show:** The live preview updates while you edit. Open the published event page to show its fields in saved order.
+- **Say:** “Field definitions use the existing RegistrationField table. The public page renders them, but it does not save visitor responses yet.”
 
-## 6. Configure free ticket categories and capacity — not implemented
+## 6. Configure free ticket categories and capacity — works
 
-- **Click:** No ticket-category management UI/API is available.
-- **Show:** The TicketCategory model supports quantity, sold count, price, and currency, but no organizer workflow uses it.
-- **Say:** “Ticket inventory is represented in the schema, but ticket setup and sales are not implemented.”
+- **Click:** Open **Tickets** from the event list or **Ticket categories** from event editing. Create two free categories with quantities and optional sales dates.
+- **Show:** Category quantity, sold and remaining counts, total allocated tickets, event capacity, and remaining event capacity. Try reducing event capacity below allocations to show the server rejection.
+- **Say:** “Category allocations and event capacity edits serialize on the event row, so concurrent organizer changes cannot over-allocate seats.”
 
 ## 7. Publish the event — works
 
@@ -52,13 +52,13 @@ Use a disposable development database and a test organization created through `/
 
 ## 9. Register as a visitor — not implemented
 
-- **Click:** The Register button currently leads to an informational placeholder; there is no registration form.
-- **Show:** Do not submit a visitor registration.
-- **Say:** “Visitor registration is planned but not part of the working app yet.”
+- **Click:** The event page displays the configured fields as an interactive preview, but there is no submit action.
+- **Show:** Do not claim that visitor answers are saved or create a registration.
+- **Say:** “The public form submission endpoint is a separate milestone; this demo shows the organizer’s saved form configuration.”
 
-## 10. Show the confirmation page — not implemented
+## 10. Show the confirmation page or email — not implemented
 
-- **Click:** No confirmation page exists.
+- **Click:** No confirmation page or confirmation email exists.
 - **Show:** Nothing; do not fabricate a registration.
 - **Say:** “A confirmation flow depends on the unimplemented registration workflow.”
 

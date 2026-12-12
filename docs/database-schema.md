@@ -22,11 +22,11 @@ One configurable landing page section belonging to an event. Stores enum `type`,
 
 ### RegistrationField
 
-A configurable event form field foundation. Stores a field `key`, `label`, optional description, `RegistrationFieldType`, required flag, optional JSONB options, order, and timestamps. `(eventId, key)` is unique; `(id, eventId)` is unique to support same-event answer foreign keys. Indexed by `(eventId, sortOrder)`. Fields cascade with an event.
+A configurable event form field. Stores a server-generated field `key`, `label`, optional description, `RegistrationFieldType`, required flag, JSONB options, order, and timestamps. The builder stores versioned placeholder and choice data in the existing JSONB options column. `(eventId, key)` is unique; `(id, eventId)` is unique to support same-event answer foreign keys. Indexed by `(eventId, sortOrder)`. Fields cascade with an event. Visitor submissions and answer writes are not implemented.
 
 ### TicketCategory
 
-A ticket inventory foundation with name, description, decimal price (default zero), currency (default INR), quantity, sold count, active flag, order, optional sales dates, and timestamps. `(eventId, name)` is unique; `(id, eventId)` is unique for same-event registration references. Indexed by `(eventId, sortOrder)`. Ticket categories cascade with their event, but a category referenced by a registration cannot be deleted because that reference uses `RESTRICT`.
+A ticket inventory model with name, description, decimal price (default zero), currency (default INR), quantity, sold count, active flag, order, optional sales dates, and timestamps. The organizer UI/API manages free categories. `(eventId, name)` is unique; `(id, eventId)` is unique for same-event registration references. Indexed by `(eventId, sortOrder)`. Ticket categories cascade with their event, but a category referenced by a registration cannot be deleted because that reference uses `RESTRICT`. Capacity checks serialize through a parent-event row lock; see [ticket-capacity.md](ticket-capacity.md).
 
 ### Registration
 
@@ -68,4 +68,4 @@ The database associates an event with `Event.organizationId`. Application author
 
 ## Scope note
 
-Registration and ticket tables exist, but public registration, dynamic form management, ticket-category management, participant screens, and CSV export are not implemented in the current app.
+Registration and ticket models exist. Dynamic registration field management, public field preview, and organizer-side free ticket categories are implemented. Public registration submission and answer storage, ticket purchasing, participant management, confirmation pages and emails, and CSV export are not implemented in the current app.
